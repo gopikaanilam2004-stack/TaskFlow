@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card">
+    <h1>My Tasks</h1>
+
+    <form action="{{ url_for('add_task') }}" method="post" class="add-form">
+        <input type="text" name="title" placeholder="What needs to be done?"
+               maxlength="200" required autofocus>
+        <button type="submit" class="btn btn-primary">Add Task</button>
+    </form>
+
+    {% if error %}
+        <p class="alert">{{ error }}</p>
+    {% endif %}
+</section>
+
+<section class="card">
+    {% if tasks %}
+        <ul class="task-list">
+            {% for task in tasks %}
+            <li class="task {% if task['completed'] %}done{% endif %}">
+                <span class="task-title">{{ task['title'] }}</span>
+
+                <div class="actions">
+                    <form action="{{ url_for('toggle_task', task_id=task['id']) }}" method="post">
+                        <button type="submit" class="btn btn-success">
+                            {% if task['completed'] %}Undo{% else %}Complete{% endif %}
+                        </button>
+                    </form>
+                    <a href="{{ url_for('edit_task', task_id=task['id']) }}" class="btn btn-secondary">Edit</a>
+                    <form action="{{ url_for('delete_task', task_id=task['id']) }}" method="post">
+                        <button type="submit" class="btn btn-danger">Delete</button>
+                    </form>
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="empty">No tasks yet. Add your first task above.</p>
+    {% endif %}
+</section>
+{% endblock %}
